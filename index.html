@@ -314,16 +314,23 @@
     </section>
 
     <!-- Table 2: Both Outbound & Return FSC -->
-    <section id="tableSectionFsc" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" aria-label="去回程皆一般航空前五名">
-      <div class="px-4 sm:px-5 py-4 border-b border-slate-200 bg-gradient-to-r from-indigo-50/80 to-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <section id="tableSectionFsc" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" aria-label="去回程皆一般航空">
+      <div class="px-4 sm:px-5 py-4 border-b border-slate-200 bg-gradient-to-r from-indigo-50/80 to-white flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-xs">二</span>
           <div>
-            <h2 class="text-base font-bold text-slate-900">去回程皆一般航空（最便宜前 5 名）</h2>
-            <p class="text-xs text-slate-500">包含同家航空來回與異家航空分開單程；均含每人至少 1 件託運行李（23kg）</p>
+            <h2 id="fscSectionTitle" class="text-base font-bold text-slate-900">去回程不同航空公司（最便宜前 5 名）</h2>
+            <p id="fscSectionSubtitle" class="text-xs text-slate-500">嚴格時段單程組合（去程 05:00–10:00 ＋ 回程 15:00–21:00）；均含每人至少 1 件託運行李（23kg）</p>
           </div>
         </div>
-        <span id="fscTableBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 self-start sm:self-center">顯示 5 筆</span>
+        <div class="flex flex-wrap items-center gap-2 self-start lg:self-center">
+          <div class="inline-flex rounded-xl bg-white/90 border border-indigo-200 p-0.5 shadow-2xs" role="tablist" aria-label="一般航空顯示模式">
+            <button type="button" data-fsc-tab="diff" class="fsc-tab-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer bg-indigo-600 text-white">去回程不同航空公司</button>
+            <button type="button" data-fsc-tab="same" class="fsc-tab-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">去回程相同航空公司</button>
+          </div>
+          <select id="fscSameAirlineSelect" aria-label="選擇航空公司" class="hidden text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-indigo-900 cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-400"></select>
+          <span id="fscTableBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">顯示 5 筆</span>
+        </div>
       </div>
       <div class="overflow-x-auto table-scroll">
         <table class="w-full text-left border-collapse min-w-[860px]">
@@ -341,6 +348,9 @@
           </thead>
           <tbody id="fscTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
         </table>
+      </div>
+      <div id="fscSameWarningFooter" class="hidden px-4 sm:px-5 py-3 border-t border-amber-200 bg-amber-50/90 text-xs text-amber-800 leading-relaxed">
+        (因追蹤系統限制，來回程為相同一般航空時，顯示價格可能會比實際購買價格高，準確資訊請以Skyscanner或航空公司官網資訊為準)
       </div>
     </section>
 
@@ -453,6 +463,16 @@
         </button>
       </div>
       <div class="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <div>
+          <h4 class="font-bold text-slate-900 text-sm mb-1">Ver6</h4>
+          <ul class="list-disc pl-5 space-y-0.5">
+            <li>修正顯示票價與航班實際價格不符之情形</li>
+            <li>因應當來回程為相同的一般航空時，價格顯示可能不準確之情形，在來回皆為一般航空的區塊更改為可顯示兩種頁面，一頁顯示去回不同一般航空與一頁顯示去回相同一般航空，並且在相同一般航空時一頁顯示一家航空公司</li>
+            <li>新增當來回程為同家一般航空時，顯示價格可能不準確之警語</li>
+            <li>因應調整，來回程相同一般航空之顯示與追蹤資料數改為不限</li>
+            <li>修正與更改航班追蹤顯示邏輯</li>
+          </ul>
+        </div>
         <div>
           <h4 class="font-bold text-slate-900 text-sm mb-1">Ver5.1</h4>
           <ul class="list-disc pl-5 space-y-0.5">
@@ -732,7 +752,7 @@
         returnLeg: {
           airline: '中華航空',
           flightNo: 'CI109',
-          time: '20:00 起飛 (或 CI105 17:55)',
+          time: '20:00–22:45',
           url: 'https://www.travemon.jp/special/airlines_china-airline/',
           fareNote: '同家來回（開票時選擇 15:00–21:00 回程班次）'
         },
@@ -1028,6 +1048,177 @@
         seatPolicy: 'Basic 預選座位需另付費（NT$220 起／人・段）；Value／Flex 方案含標準選位。',
         seatUrl: 'https://cdn.flyscoot.com/prod/docs/default-source/fee-chart/scoot_fees_chart_tw.pdf'
       }
+      ,{
+        id: 'fsc-same-1', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／視艙等可退',
+        outbound: { airline: '中華航空', flightNo: 'CI100', time: '08:50–13:15', url: 'https://www.travemon.jp/special/airlines_china-airline/', fareNote: '去程 05:00–10:00 直飛經濟艙' },
+        returnLeg: { airline: '中華航空', flightNo: 'CI107', time: '09:35–12:15', url: 'https://www.travemon.jp/special/airlines_china-airline/', fareNote: '同航空來回最低組合對應回程班次' },
+        baseTotal: 65112, highTotal: null, priceNote: '同航空來回（去程嚴格／回程任意）', paidSeatLegs: 1,
+        baggagePolicy: '華航短程「特惠」以上含 1 件 23kg 託運，「基本」以上可付費改退。', policyUrl: 'https://www.china-airlines.com/tw/zh/itinerary-booking/ticket-information/fare-family', policySource: '中華航空票價產品',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '華航「特惠／基本」選位付費、「標準」以上免費選位。', seatUrl: 'https://www.china-airlines.com/tw/zh/itinerary-booking/add-ons/seat-selection'
+      },
+      {
+        id: 'fsc-same-2', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／視艙等可退',
+        outbound: { airline: '長榮航空', flightNo: 'BR184', time: '07:55–12:25', url: 'https://www.flightstats.com/v2/flight-tracker/route/TPE/NRT', fareNote: '去程 05:00–10:00 直飛經濟艙' },
+        returnLeg: { airline: '長榮航空', flightNo: 'BR183', time: '13:25–16:05', url: 'https://2lnr.com/routes/nrt-tpe', fareNote: '同航空來回最低組合對應回程班次' },
+        baseTotal: 65628, highTotal: null, priceNote: '同航空來回（去程嚴格／回程任意）', paidSeatLegs: 1,
+        baggagePolicy: '長榮含 1 件 23kg 託運，「基本」以上可付費改退、「輕省」不可退。', policyUrl: 'https://www.evaair.com/zh-tw/plan-and-book/fare-family/introducing-fare-family/', policySource: '長榮航空票價產品',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '長榮「輕省／基本」選位付費（起飛前 48 小時免費）、「經典」以上免費。', seatUrl: 'https://www.evaair.com/zh-tw/plan-and-book/fare-family/introducing-fare-family/'
+      },
+      {
+        id: 'fsc-same-3', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／視艙等可退',
+        outbound: { airline: '長榮航空', flightNo: 'BR198', time: '09:00–13:25', url: 'https://www.flightstats.com/v2/flight-tracker/route/TPE/NRT', fareNote: '去程 05:00–10:00 直飛經濟艙' },
+        returnLeg: { airline: '長榮航空', flightNo: 'BR183', time: '13:25–16:05', url: 'https://2lnr.com/routes/nrt-tpe', fareNote: '同航空來回最低組合對應回程班次' },
+        baseTotal: 65628, highTotal: null, priceNote: '同航空來回（去程嚴格／回程任意）', paidSeatLegs: 1,
+        baggagePolicy: '長榮含 1 件 23kg 託運，「基本」以上可付費改退、「輕省」不可退。', policyUrl: 'https://www.evaair.com/zh-tw/plan-and-book/fare-family/introducing-fare-family/', policySource: '長榮航空票價產品',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '長榮「輕省／基本」選位付費（起飛前 48 小時免費）、「經典」以上免費。', seatUrl: 'https://www.evaair.com/zh-tw/plan-and-book/fare-family/introducing-fare-family/'
+      },
+      {
+        id: 'fsc-same-4', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／視艙等可退',
+        outbound: { airline: '星宇航空', flightNo: 'JX800', time: '08:30–12:55', url: 'https://tw.trip.com/flights/status-jx800/', fareNote: '去程 05:00–10:00 直飛經濟艙' },
+        returnLeg: { airline: '星宇航空', flightNo: 'JX801', time: '14:10–16:50', url: 'https://zh-tw.flightaware.com/live/flight/SJX801', fareNote: '同航空來回最低組合對應回程班次' },
+        baseTotal: 66384, highTotal: null, priceNote: '同航空來回（去程嚴格／回程任意）', paidSeatLegs: 1,
+        baggagePolicy: '星宇限量／超值含 1 件 23kg 託運、基本含 2 件並依票種收費改退。', policyUrl: 'https://www.starlux-airlines.com/zh-TW/booking/product/fare-product', policySource: '星宇航空票價產品',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '星宇依票價產品提供付費或免費預選座位。', seatUrl: 'https://www.starlux-airlines.com/zh-TW/booking/other-optional-services/seat-selection-charge'
+      },
+      {
+        id: 'fsc-same-5', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／視艙等可退',
+        outbound: { airline: '長榮航空', flightNo: 'BR184', time: '07:55–12:25', url: 'https://www.flightstats.com/v2/flight-tracker/route/TPE/NRT', fareNote: '去程 05:00–10:00 直飛經濟艙' },
+        returnLeg: { airline: '長榮航空', flightNo: 'BR195', time: '20:40–23:20', url: 'https://2lnr.com/routes/nrt-tpe', fareNote: '指定晚班回程單程組合參考' },
+        baseTotal: 82469, highTotal: null, priceNote: '同航空指定晚班回程參考', paidSeatLegs: 1,
+        baggagePolicy: '長榮含 1 件 23kg 託運，「基本」以上可付費改退、「輕省」不可退。', policyUrl: 'https://www.evaair.com/zh-tw/plan-and-book/fare-family/introducing-fare-family/', policySource: '長榮航空票價產品',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '長榮「輕省／基本」選位付費（起飛前 48 小時免費）、「經典」以上免費。', seatUrl: 'https://www.evaair.com/zh-tw/plan-and-book/fare-family/introducing-fare-family/'
+      }
+      ,{
+        id: 'fsc-same-1', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／視艙等可退',
+        outbound: { airline: '中華航空', flightNo: 'CI100', time: '08:50–13:15', url: 'https://www.travemon.jp/special/airlines_china-airline/', fareNote: '去程 05:00–10:00 直飛經濟艙' },
+        returnLeg: { airline: '中華航空', flightNo: 'CI107', time: '09:35–12:15', url: 'https://www.travemon.jp/special/airlines_china-airline/', fareNote: '當日全時段回程單程組合' },
+        baseTotal: 72042, highTotal: null, priceNote: '同航空單程組合（早去早回）', paidSeatLegs: 1,
+        baggagePolicy: '華航短程「特惠」以上含 1 件 23kg 託運，「基本」以上可付費改退。', policyUrl: 'https://www.china-airlines.com/tw/zh/itinerary-booking/ticket-information/fare-family', policySource: '中華航空票價產品',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '華航「特惠／基本」選位付費、「標準」以上免費選位。', seatUrl: 'https://www.china-airlines.com/tw/zh/itinerary-booking/add-ons/seat-selection'
+      },
+      {
+        id: 'fsc-same-2', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／視艙等可退',
+        outbound: { airline: '中華航空', flightNo: 'CI100', time: '08:50–13:15', url: 'https://www.travemon.jp/special/airlines_china-airline/', fareNote: '去程 05:00–10:00 直飛經濟艙' },
+        returnLeg: { airline: '中華航空', flightNo: 'CI101', time: '14:30–17:15', url: 'https://tw.trip.com/flights/status-ci101/', fareNote: '當日全時段回程單程組合' },
+        baseTotal: 74029, highTotal: null, priceNote: '同航空單程組合（早去午回）', paidSeatLegs: 1,
+        baggagePolicy: '華航短程「特惠」以上含 1 件 23kg 託運，「基本」以上可付費改退。', policyUrl: 'https://www.china-airlines.com/tw/zh/itinerary-booking/ticket-information/fare-family', policySource: '中華航空票價產品',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '華航「特惠／基本」選位付費、「標準」以上免費選位。', seatUrl: 'https://www.china-airlines.com/tw/zh/itinerary-booking/add-ons/seat-selection'
+      },
+      {
+        id: 'fsc-same-3', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／視艙等可退',
+        outbound: { airline: '中華航空', flightNo: 'CI100', time: '08:50–13:15', url: 'https://www.travemon.jp/special/airlines_china-airline/', fareNote: '去程 05:00–10:00 直飛經濟艙' },
+        returnLeg: { airline: '中華航空', flightNo: 'CI109', time: '20:00–22:45', url: 'https://www.travemon.jp/special/airlines_china-airline/', fareNote: '當日全時段回程單程組合' },
+        baseTotal: 86436, highTotal: null, priceNote: '同航空單程組合（早去晚回）', paidSeatLegs: 1,
+        baggagePolicy: '華航短程「特惠」以上含 1 件 23kg 託運，「基本」以上可付費改退。', policyUrl: 'https://www.china-airlines.com/tw/zh/itinerary-booking/ticket-information/fare-family', policySource: '中華航空票價產品',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '華航「特惠／基本」選位付費、「標準」以上免費選位。', seatUrl: 'https://www.china-airlines.com/tw/zh/itinerary-booking/add-ons/seat-selection'
+      },
+      {
+        id: 'fsc-same-4', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／視艙等可退',
+        outbound: { airline: '中華航空', flightNo: 'CI100', time: '08:50–13:15', url: 'https://www.travemon.jp/special/airlines_china-airline/', fareNote: '去程 05:00–10:00 直飛經濟艙' },
+        returnLeg: { airline: '中華航空', flightNo: 'CI105', time: '17:55–20:35', url: 'https://www.travemon.jp/special/airlines_china-airline/', fareNote: '當日全時段回程單程組合' },
+        baseTotal: 93471, highTotal: null, priceNote: '同航空單程組合（早去傍晚回）', paidSeatLegs: 1,
+        baggagePolicy: '華航短程「特惠」以上含 1 件 23kg 託運，「基本」以上可付費改退。', policyUrl: 'https://www.china-airlines.com/tw/zh/itinerary-booking/ticket-information/fare-family', policySource: '中華航空票價產品',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '華航「特惠／基本」選位付費、「標準」以上免費選位。', seatUrl: 'https://www.china-airlines.com/tw/zh/itinerary-booking/add-ons/seat-selection'
+      },
+      {
+        id: 'fsc-same-5', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／視艙等可退',
+        outbound: { airline: '長榮航空', flightNo: 'BR184', time: '07:55–12:25', url: 'https://www.flightstats.com/v2/flight-tracker/route/TPE/NRT', fareNote: '去程 05:00–10:00 直飛經濟艙' },
+        returnLeg: { airline: '長榮航空', flightNo: 'BR183', time: '13:25–16:05', url: 'https://2lnr.com/routes/nrt-tpe', fareNote: '當日全時段回程單程組合' },
+        baseTotal: 74034, highTotal: null, priceNote: '同航空單程組合（早去午回）', paidSeatLegs: 1,
+        baggagePolicy: '長榮含 1 件 23kg 託運，「基本」以上可付費改退、「輕省」不可退。', policyUrl: 'https://www.evaair.com/zh-tw/plan-and-book/fare-family/introducing-fare-family/', policySource: '長榮航空票價產品',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '長榮「輕省／基本」選位付費（起飛前 48 小時免費）、「經典」以上免費。', seatUrl: 'https://www.evaair.com/zh-tw/plan-and-book/fare-family/introducing-fare-family/'
+      },
+      {
+        id: 'fsc-same-6', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／視艙等可退',
+        outbound: { airline: '長榮航空', flightNo: 'BR198', time: '09:00–13:25', url: 'https://www.flightstats.com/v2/flight-tracker/route/TPE/NRT', fareNote: '去程 05:00–10:00 直飛經濟艙' },
+        returnLeg: { airline: '長榮航空', flightNo: 'BR183', time: '13:25–16:05', url: 'https://2lnr.com/routes/nrt-tpe', fareNote: '當日全時段回程單程組合' },
+        baseTotal: 74034, highTotal: null, priceNote: '同航空單程組合（早去午回）', paidSeatLegs: 1,
+        baggagePolicy: '長榮含 1 件 23kg 託運，「基本」以上可付費改退、「輕省」不可退。', policyUrl: 'https://www.evaair.com/zh-tw/plan-and-book/fare-family/introducing-fare-family/', policySource: '長榮航空票價產品',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '長榮「輕省／基本」選位付費（起飛前 48 小時免費）、「經典」以上免費。', seatUrl: 'https://www.evaair.com/zh-tw/plan-and-book/fare-family/introducing-fare-family/'
+      },
+      {
+        id: 'fsc-same-7', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／視艙等可退',
+        outbound: { airline: '長榮航空', flightNo: 'BR184', time: '07:55–12:25', url: 'https://www.flightstats.com/v2/flight-tracker/route/TPE/NRT', fareNote: '去程 05:00–10:00 直飛經濟艙' },
+        returnLeg: { airline: '長榮航空', flightNo: 'BR197', time: '14:25–17:05', url: 'https://2lnr.com/routes/nrt-tpe', fareNote: '當日全時段回程單程組合' },
+        baseTotal: 82463, highTotal: null, priceNote: '同航空單程組合（早去午回）', paidSeatLegs: 1,
+        baggagePolicy: '長榮含 1 件 23kg 託運，「基本」以上可付費改退、「輕省」不可退。', policyUrl: 'https://www.evaair.com/zh-tw/plan-and-book/fare-family/introducing-fare-family/', policySource: '長榮航空票價產品',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '長榮「輕省／基本」選位付費（起飛前 48 小時免費）、「經典」以上免費。', seatUrl: 'https://www.evaair.com/zh-tw/plan-and-book/fare-family/introducing-fare-family/'
+      },
+      {
+        id: 'fsc-same-8', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／視艙等可退',
+        outbound: { airline: '長榮航空', flightNo: 'BR198', time: '09:00–13:25', url: 'https://www.flightstats.com/v2/flight-tracker/route/TPE/NRT', fareNote: '去程 05:00–10:00 直飛經濟艙' },
+        returnLeg: { airline: '長榮航空', flightNo: 'BR197', time: '14:25–17:05', url: 'https://2lnr.com/routes/nrt-tpe', fareNote: '當日全時段回程單程組合' },
+        baseTotal: 82463, highTotal: null, priceNote: '同航空單程組合（早去午回）', paidSeatLegs: 1,
+        baggagePolicy: '長榮含 1 件 23kg 託運，「基本」以上可付費改退、「輕省」不可退。', policyUrl: 'https://www.evaair.com/zh-tw/plan-and-book/fare-family/introducing-fare-family/', policySource: '長榮航空票價產品',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '長榮「輕省／基本」選位付費（起飛前 48 小時免費）、「經典」以上免費。', seatUrl: 'https://www.evaair.com/zh-tw/plan-and-book/fare-family/introducing-fare-family/'
+      },
+      {
+        id: 'fsc-same-9', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／視艙等可退',
+        outbound: { airline: '長榮航空', flightNo: 'BR184', time: '07:55–12:25', url: 'https://www.flightstats.com/v2/flight-tracker/route/TPE/NRT', fareNote: '去程 05:00–10:00 直飛經濟艙' },
+        returnLeg: { airline: '長榮航空', flightNo: 'BR195', time: '20:40–23:20', url: 'https://2lnr.com/routes/nrt-tpe', fareNote: '當日全時段回程單程組合' },
+        baseTotal: 82469, highTotal: null, priceNote: '同航空單程組合（早去晚回）', paidSeatLegs: 1,
+        baggagePolicy: '長榮含 1 件 23kg 託運，「基本」以上可付費改退、「輕省」不可退。', policyUrl: 'https://www.evaair.com/zh-tw/plan-and-book/fare-family/introducing-fare-family/', policySource: '長榮航空票價產品',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '長榮「輕省／基本」選位付費（起飛前 48 小時免費）、「經典」以上免費。', seatUrl: 'https://www.evaair.com/zh-tw/plan-and-book/fare-family/introducing-fare-family/'
+      },
+      {
+        id: 'fsc-same-10', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／視艙等可退',
+        outbound: { airline: '長榮航空', flightNo: 'BR198', time: '09:00–13:25', url: 'https://www.flightstats.com/v2/flight-tracker/route/TPE/NRT', fareNote: '去程 05:00–10:00 直飛經濟艙' },
+        returnLeg: { airline: '長榮航空', flightNo: 'BR195', time: '20:40–23:20', url: 'https://2lnr.com/routes/nrt-tpe', fareNote: '當日全時段回程單程組合' },
+        baseTotal: 82469, highTotal: null, priceNote: '同航空單程組合（早去晚回）', paidSeatLegs: 1,
+        baggagePolicy: '長榮含 1 件 23kg 託運，「基本」以上可付費改退、「輕省」不可退。', policyUrl: 'https://www.evaair.com/zh-tw/plan-and-book/fare-family/introducing-fare-family/', policySource: '長榮航空票價產品',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '長榮「輕省／基本」選位付費（起飛前 48 小時免費）、「經典」以上免費。', seatUrl: 'https://www.evaair.com/zh-tw/plan-and-book/fare-family/introducing-fare-family/'
+      },
+      {
+        id: 'fsc-same-11', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／可退票',
+        outbound: { airline: '星宇航空', flightNo: 'JX800', time: '08:30–12:55', url: 'https://tw.trip.com/flights/status-jx800/', fareNote: '去程 05:00–10:00 直飛經濟艙' },
+        returnLeg: { airline: '星宇航空', flightNo: 'JX801', time: '14:10–16:50', url: 'https://zh-tw.flightaware.com/live/flight/SJX801', fareNote: '當日全時段回程單程組合' },
+        baseTotal: 80070, highTotal: null, priceNote: '同航空單程組合（早去午回）', paidSeatLegs: 1,
+        baggagePolicy: '星宇限量／超值含 1 件 23kg 託運、基本含 2 件並依票種收費改退。', policyUrl: 'https://www.starlux-airlines.com/zh-TW/booking/product/fare-product', policySource: '星宇航空票價產品',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '星宇依票價產品提供付費或免費預選座位。', seatUrl: 'https://www.starlux-airlines.com/zh-TW/booking/other-optional-services/seat-selection-charge'
+      },
+      {
+        id: 'fsc-same-12', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／可退票',
+        outbound: { airline: '星宇航空', flightNo: 'JX800', time: '08:30–12:55', url: 'https://tw.trip.com/flights/status-jx800/', fareNote: '去程 05:00–10:00 直飛經濟艙' },
+        returnLeg: { airline: '星宇航空', flightNo: 'JX803', time: '16:20–19:00', url: 'https://sg.trip.com/flights/status-jx803/', fareNote: '當日全時段回程單程組合' },
+        baseTotal: 84449, highTotal: null, priceNote: '同航空單程組合（早去傍晚回）', paidSeatLegs: 1,
+        baggagePolicy: '星宇限量／超值含 1 件 23kg 託運、基本含 2 件並依票種收費改退。', policyUrl: 'https://www.starlux-airlines.com/zh-TW/booking/product/fare-product', policySource: '星宇航空票價產品',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '星宇依票價產品提供付費或免費預選座位。', seatUrl: 'https://www.starlux-airlines.com/zh-TW/booking/other-optional-services/seat-selection-charge'
+      },
+      {
+        id: 'fsc-same-13', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／可退票',
+        outbound: { airline: '星宇航空', flightNo: 'JX800', time: '08:30–12:55', url: 'https://tw.trip.com/flights/status-jx800/', fareNote: '去程 05:00–10:00 直飛經濟艙' },
+        returnLeg: { airline: '星宇航空', flightNo: 'JX805', time: '20:40–23:20', url: 'https://zh-tw.flightaware.com/live/flight/SJX805', fareNote: '當日全時段回程單程組合' },
+        baseTotal: 84449, highTotal: null, priceNote: '同航空單程組合（早去晚回）', paidSeatLegs: 1,
+        baggagePolicy: '星宇限量／超值含 1 件 23kg 託運、基本含 2 件並依票種收費改退。', policyUrl: 'https://www.starlux-airlines.com/zh-TW/booking/product/fare-product', policySource: '星宇航空票價產品',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '星宇依票價產品提供付費或免費預選座位。', seatUrl: 'https://www.starlux-airlines.com/zh-TW/booking/other-optional-services/seat-selection-charge'
+      },
+      {
+        id: 'fsc-same-14', category: 'fsc_same', refundType: 'refundable', refundLabel: '可改期／可退票',
+        outbound: { airline: '日本航空', flightNo: 'JL802', time: '10:00–14:30', url: 'https://www.jal.co.jp/jp/en/', fareNote: '去程 05:00–10:00（含 10:00）直營經濟艙' },
+        returnLeg: { airline: '日本航空', flightNo: 'JL809', time: '18:05–20:45', url: 'https://www.jal.co.jp/jp/en/', fareNote: '當日全時段直營回程單程組合' },
+        baseTotal: 184346, highTotal: null, priceNote: '同航空單程組合（JL802 + JL809）', paidSeatLegs: 1,
+        baggagePolicy: '日本航空經濟艙含 2 件 23kg 託運行李，依票價規則支援付費改退。', policyUrl: 'https://www.jal.co.jp/tw/zhtw/inter/baggage/checked/', policySource: '日本航空行李規定',
+        secondaryPolicyUrl: null, secondaryPolicySource: null,
+        seatPolicy: '日本航空依票價艙等提供免費或付費預選座位。', seatUrl: 'https://www.jal.co.jp/tw/zhtw/inter/service/seat/'
+      }
     ];
 
     const DEFAULT_HISTORY = [
@@ -1083,6 +1274,8 @@
       refundFilter: 'all',
       favOnly: false,
       sortMode: 'price',
+      fscTab: 'diff',
+      fscSameAirline: '',
       searchQuery: '',
       priceMode: 'total',
       budgetMode: 'total',
@@ -1410,8 +1603,7 @@
           ].join(' ').toLowerCase();
           return haystack.includes(q);
         })
-        .sort(compareFlights)
-        .slice(0, 5);
+        .sort(compareFlights);
     }
 
     function getRefundBadgeHtml(item) {
@@ -1627,6 +1819,7 @@
                   '<button type="button" data-action="policy" data-id="' + item.id + '" data-kind="return" class="text-indigo-600 hover:text-indigo-800 hover:underline cursor-pointer font-medium">回程來源</button>' +
                 '</div>';
               })() +
+
             '</td>' +
             '<td class="py-3.5 px-3 align-top text-xs text-slate-600 leading-relaxed">' +
               '<div>' + item.baggagePolicy + '</div>' +
@@ -2336,7 +2529,7 @@
       document.getElementById('detailContent').innerHTML =
         '<div class="flex flex-wrap items-center gap-2">' +
           getRefundBadgeHtml(item) +
-          '<span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">' + (item.category === 'lcc_lcc' ? '去回程皆廉價航空' : (item.category === 'lcc_fsc' ? '去程廉航＋回程一般' : '去回程皆一般航空')) + '</span>' +
+          '<span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">' + (item.category === 'lcc_lcc' ? '去回程皆廉價航空' : (item.category === 'lcc_fsc' ? '去程廉航＋回程一般' : (item.category === 'fsc_same' ? '去回程相同航空公司' : '去回程不同航空公司'))) + '</span>' +
         '</div>' +
         '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
           '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200">' +
@@ -2360,6 +2553,9 @@
             (diffBudget <= 0 ? '低於 4 人目標預算 ' + formatTWD(Math.abs(diffBudget)) : '高於 4 人目標預算 ' + formatTWD(diffBudget)) +
           '</div>' +
         '</div>' +
+        (((item.category === 'fsc_same' || (item.category === 'fsc_fsc' && item.outbound.airline === item.returnLeg.airline)))
+          ? '<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 leading-relaxed">(因追蹤系統限制，來回程為相同一般航空時，顯示價格可能會比實際購買價格高，準確資訊請以Skyscanner或航空公司官網資訊為準)</div>'
+          : '') +
         '<div class="space-y-2 text-xs text-slate-600">' +
           '<div><strong class="text-slate-800">行李與退改規定：</strong>' + item.baggagePolicy + '</div>' +
           '<div><strong class="text-slate-800">選位政策：</strong>' + item.seatPolicy + '</div>' +
@@ -2775,24 +2971,73 @@
       tbody.innerHTML = rowHtmlList.slice().reverse().join('');
     }
     function renderAll() {
-      const lccItems = filterFlights('lcc_fsc');
-      const fscItems = filterFlights('fsc_fsc');
-      const lcc2Items = filterFlights('lcc_lcc');
+      const lccItems = filterFlights('lcc_fsc').slice(0, 5);
+      const fscDiffItems = filterFlights('fsc_fsc').slice(0, 5);
+      const allFscSameItems = filterFlights('fsc_same');
+      const fscSameAirlines = [...new Set(allFscSameItems.map(f => f.outbound.airline))];
+      if (fscSameAirlines.length > 0 && !fscSameAirlines.includes(state.fscSameAirline)) {
+        state.fscSameAirline = fscSameAirlines[0];
+      }
+      const fscSameSelect = document.getElementById('fscSameAirlineSelect');
+      if (fscSameSelect) {
+        fscSameSelect.innerHTML = fscSameAirlines.map(a =>
+          '<option value="' + a + '"' + (a === state.fscSameAirline ? ' selected' : '') + '>' + a + '</option>'
+        ).join('');
+        fscSameSelect.classList.toggle('hidden', state.fscTab !== 'same' || fscSameAirlines.length === 0);
+      }
+      const fscSameItems = allFscSameItems.filter(f => !state.fscSameAirline || f.outbound.airline === state.fscSameAirline);
+      const lcc2Items = filterFlights('lcc_lcc').slice(0, 5);
+      const activeFscItems = state.fscTab === 'same' ? fscSameItems : fscDiffItems;
+
+      const fscTitleEl = document.getElementById('fscSectionTitle');
+      const fscSubEl = document.getElementById('fscSectionSubtitle');
+      if (fscTitleEl) {
+        fscTitleEl.textContent = state.fscTab === 'same'
+          ? '去回程相同航空公司（' + (state.fscSameAirline || '一般航空') + ' 全部組合）'
+          : '去回程不同航空公司（最便宜前 5 名）';
+      }
+      if (fscSubEl) {
+        fscSubEl.textContent = state.fscTab === 'same'
+          ? '去程限定 05:00–10:00 搭配該航空當日所有直飛回程航班（排除聯營航班、筆數不限）；均含每人至少 1 件託運行李（23kg）'
+          : '嚴格時段單程組合（去程 05:00–10:00 ＋ 回程 15:00–21:00）；均含每人至少 1 件託運行李（23kg）';
+      }
+      const fscSameSel = document.getElementById('fscSameAirlineSelect');
+      if (fscSameSel) {
+        fscSameSel.addEventListener('change', (e) => {
+          state.fscSameAirline = e.target.value;
+          renderAll();
+        });
+      }
+
+      document.querySelectorAll('.fsc-tab-btn').forEach(btn => {
+        const isActive = btn.dataset.fscTab === state.fscTab;
+        btn.className = 'fsc-tab-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ' +
+          (isActive ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:text-slate-900');
+      });
 
       updateBudgetUI();
-      updateKPIs(lccItems, fscItems, lcc2Items);
+      updateKPIs(lccItems, fscDiffItems, lcc2Items);
       const favItems = getFavoriteFlights();
       renderTable('favTableBody', 'favTableBadge', favItems);
       renderTable('lccTableBody', 'lccTableBadge', lccItems);
-      renderTable('fscTableBody', 'fscTableBadge', fscItems);
+      renderTable('fscTableBody', 'fscTableBadge', activeFscItems);
+      const fscWarnEl = document.getElementById('fscSameWarningFooter');
+      if (fscWarnEl) fscWarnEl.classList.toggle('hidden', state.fscTab !== 'same');
       renderTable('lcc2TableBody', 'lcc2TableBadge', lcc2Items);
-      renderChart(lccItems, fscItems, lcc2Items);
+      renderChart(lccItems, fscDiffItems, lcc2Items);
       renderTrend30Table();
 
       const activeCats = getActiveCategories();
       document.getElementById('tableSectionLcc').classList.toggle('hidden', !activeCats.includes('lcc_fsc'));
       document.getElementById('tableSectionFsc').classList.toggle('hidden', !activeCats.includes('fsc_fsc'));
       document.getElementById('tableSectionLcc2').classList.toggle('hidden', !activeCats.includes('lcc_lcc'));
+
+      document.querySelectorAll('.fsc-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.fscTab = btn.dataset.fscTab || 'diff';
+          renderAll();
+        });
+      });
 
       document.querySelectorAll('.compare-mode-btn').forEach(btn => {
         const active = btn.dataset.compareMode === state.compareMode;
@@ -3038,7 +3283,7 @@
             const totalNum = parseInt(String(r[12] || '').replace(/[^0-9]/g, ''), 10);
             if (isNaN(totalNum)) continue;
             const catText = (r[1] || '').trim();
-            const category = catText.includes('皆廉') ? 'lcc_lcc' : (catText.includes('廉航') ? 'lcc_fsc' : 'fsc_fsc');
+            const category = catText.includes('皆廉') ? 'lcc_lcc' : (catText.includes('廉航') ? 'lcc_fsc' : ((catText.includes('相同') || id.startsWith('fsc-same-')) ? 'fsc_same' : 'fsc_fsc'));
             parsedFlights.push({
               id: id,
               category: category,
@@ -3075,6 +3320,9 @@
             const hasLccLcc = parsedFlights.some(f => f.category === 'lcc_lcc');
             if (!hasLccLcc) {
               parsedFlights.push(...DEFAULT_FLIGHTS.filter(f => f.category === 'lcc_lcc'));
+            }
+            if (!parsedFlights.some(f => f.category === 'fsc_same')) {
+              parsedFlights.push(...DEFAULT_FLIGHTS.filter(f => f.category === 'fsc_same'));
             }
             state.flights = parsedFlights;
           }
