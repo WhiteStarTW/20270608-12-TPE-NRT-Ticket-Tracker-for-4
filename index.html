@@ -1585,10 +1585,28 @@
         .sort(compareFlights);
     }
 
+    function parseFlightTimeRange(timeStr) {
+      if (!timeStr) return null;
+      const matches = String(timeStr).match(/(\d{1,2}):(\d{2})/g);
+      if (!matches || matches.length < 2) return null;
+      const toMin = (s) => {
+        const [h, m] = s.split(':').map(Number);
+        return h * 60 + m;
+      };
+      return { dep: toMin(matches[0]), arr: toMin(matches[1]) };
+    }
+
     function filterFlights(category) {
       const q = state.searchQuery.trim().toLowerCase();
       return state.flights
         .filter(item => item.category === category)
+        .filter(item => {
+          if (category !== 'fsc_same') return true;
+          const outT = parseFlightTimeRange(item.outbound && item.outbound.time);
+          const retT = parseFlightTimeRange(item.returnLeg && item.returnLeg.time);
+          if (outT && retT && retT.dep < outT.arr) return false;
+          return true;
+        })
         .filter(item => {
           if (state.refundFilter === 'refundable') {
             return item.refundType === 'refundable' || item.refundType === 'conditional';
